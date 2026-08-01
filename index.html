@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="pt-AO">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Group Neto — Plataforma de Vendas Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+:root {
+  --ink: #0d0d0d;
+  --cream: #f7f3ec;
+  --gold: #c9992a;
+  --gold-lt: #e8be6a;
+  --gold-dk: #7a5c10;
+  --red: #c0392b;
+  --muted: #6b6560;
+  --border: rgba(201,153,42,0.18);
+  --card: #161410;
+}
+
+body {
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+}
+
+/* ─── VIEWS ─── */
+.view { display:none; }
+.view.active { display:block; }
+
+/* ─── NAV ─── */
+nav {
+  position:fixed; top:0; left:0; right:0; z-index:200;
+  padding:20px 48px;
+  display:flex; align-items:center; justify-content:space-between;
+  background:rgba(13,13,13,0.88);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.logo {
+  font-family:'Clash Display', sans-serif;
+  font-weight:700; font-size:1.25rem;
+  color:var(--cream); letter-spacing:0.04em;
+}
+.logo b { color:var(--gold); }
+.nav-right { display:flex; align-items:center; gap:28px; }
+.nav-link {
+  font-size:0.8rem; letter-spacing:0.12em; text-transform:uppercase;
+  color:rgba(247,243,236,0.5); text-decoration:none;
+  transition:color 0.3s; cursor:pointer;
+}
+.nav-link:hover { color:var(--gold); }
+.btn-nav {
+  background:var(--gold); color:var(--ink);
+  padding:10px 24px; font-family:'Clash Display',sans-serif;
+  font-weight:600; font-size:0.78rem; letter-spacing:0.08em;
+  text-transform:uppercase; border:none; cursor:pointer;
+  transition:all 0.3s; clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.btn-nav:hover { background:var(--gold-lt); transform:translateY(-1px); }
+
+/* ─── HERO ─── */
+#landing { padding-top:80px; }
+
+.hero {
+  min-height:100vh; display:flex; flex-direction:column;
+  justify-content:center; padding:0 48px;
+  position:relative; overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 65% 55% at 75% 45%, rgba(201,153,42,0.13) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 60% at 15% 75%, rgba(192,57,43,0.06) 0%, transparent 50%),
+    var(--ink);
+}
+.hero-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(201,153,42,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(201,153,42,0.04) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 80% at 60% 40%, black 0%, transparent 70%);
+}
+.hero-watermark {
+  position:absolute; right:-5%; top:50%; transform:translateY(-50%);
+  font-family:'Clash Display',sans-serif; font-weight:700;
+  font-size:28vw; color:rgba(201,153,42,0.04);
+  line-height:1; pointer-events:none; user-select:none;
+}
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:10px;
+  background:rgba(201,153,42,0.1); border:1px solid rgba(201,153,42,0.25);
+  padding:7px 18px; width:fit-content;
+  font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold);
+  margin-bottom:32px; position:relative; z-index:1;
+  animation:fadeUp 0.8s ease both;
+}
+.hero-eyebrow::before {
+  content:''; width:6px; height:6px; background:var(--gold);
+  border-radius:50%; animation:blink 2s ease infinite;
+}
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:0.3} }
+
+.hero h1 {
+  font-family:'Fraunces', serif; font-weight:600;
+  font-size:clamp(3.2rem,7.5vw,7.5rem); line-height:0.95;
+  letter-spacing:-0.02em; position:relative; z-index:1;
+  animation:fadeUp 0.9s 0.1s ease both;
+}
+.hero h1 em { font-style:italic; color:var(--gold); }
+.hero h1 .outline {
+  -webkit-text-stroke:1.5px rgba(247,243,236,0.3); color:transparent;
+}
+
+.hero-body {
+  max-width:440px; font-size:0.95rem; line-height:1.75;
+  color:rgba(247,243,236,0.5); margin-top:28px;
+  position:relative; z-index:1; animation:fadeUp 1s 0.2s ease both;
+}
+
+.hero-ctas {
+  display:flex; align-items:center; gap:24px; margin-top:44px;
+  position:relative; z-index:1; animation:fadeUp 1s 0.3s ease both;
+  flex-wrap:wrap;
+}
+.btn-primary {
+  display:inline-flex; align-items:center; gap:12px;
+  background:var(--gold); color:var(--ink);
+  padding:16px 36px; border:none; cursor:pointer;
+  font-family:'Clash Display',sans-serif; font-weight:600;
+  font-size:0.85rem; letter-spacing:0.08em; text-transform:uppercase;
+  transition:all 0.3s;
+  clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+}
+.btn-primary:hover { background:var(--gold-lt); transform:translateY(-2px); }
+.btn-secondary {
+  display:inline-flex; align-items:center; gap:10px;
+  border:1px solid rgba(201,153,42,0.35); color:var(--gold);
+  padding:16px 32px; cursor:pointer;
+  font-family:'Clash Display',sans-serif; font-weight:600;
+  font-size:0.85rem; letter-spacing:0.08em; text-transform:uppercase;
+  background:transparent; transition:all 0.3s;
+}
+.btn-secondary:hover { background:rgba(201,153,42,0.08); border-color:var(--gold); }
+
+/* Scroll line */
+.scroll-hint {
+  position:absolute; bottom:48px; left:48px; z-index:1;
+  display:flex; align-items:center; gap:14px;
+  font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase;
+  color:rgba(247,243,236,0.25);
+}
+.scroll-line {
+  width:50px; height:1px;
+  background:linear-gradient(to right, var(--gold), transparent);
+  animation:scrollAnim 2s ease infinite;
+}
+@keyframes scrollAnim { 0%{transform:scaleX(0);transform-origin:left} 50%{transform:scaleX(1);transform-origin:left} 51%{transform:scaleX(1);transform-origin:right} 100%{transform:scaleX(0);transform-origin:right} }
+
+/* ─── STATS BAR ─── */
+.stats-bar {
+  display:grid; grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:rgba(201,153,42,0.025);
+}
+.stat {
+  padding:40px 36px; border-right:1px solid var(--border);
+  position:relative; overflow:hidden; transition:background 0.4s;
+}
+.stat:last-child { border-right:none; }
+.stat:hover { background:rgba(201,153,42,0.05); }
+.stat::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform 0.5s;
+}
+.stat:hover::before { transform:scaleX(1); }
+.stat-n {
+  font-family:'Clash Display',sans-serif; font-weight:700;
+  font-size:2.4rem; color:var(--gold); display:block; line-height:1;
+}
+.stat-l { font-size:0.78rem; color:var(--muted); letter-spacing:0.08em; margin-top:6px; display:block; }
+
+/* ─── SECTION ─── */
+section { padding:100px 48px; }
+.s-tag {
+  display:flex; align-items:center; gap:12px;
+  font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:18px;
+}
+.s-tag::before { content:''; width:28px; height:1px; background:var(--gold); }
+h2.s-title {
+  font-family:'Fraunces',serif; font-weight:600;
+  font-size:clamp(2rem,4vw,3.5rem); line-height:1.05;
+  letter-spacing:-0.02em;
+}
+h2.s-title span { color:var(--gold); }
+h2.s-title em { font-style:italic; }
+
+/* ─── HOW IT WORKS ─── */
+#how { background:rgba(201,153,42,0.02); border-top:1px solid var(--border); }
+.steps-wrap {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:2px;
+  margin-top:64px; background:var(--border);
+}
+.step-card {
+  background:var(--ink); padding:48px 36px;
+  position:relative; overflow:hidden; transition:background 0.4s;
+}
+.step-card:hover { background:var(--card); }
+.step-card::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(201,153,42,0.07) 0%,transparent 60%);
+  opacity:0; transition:opacity 0.4s;
+}
+.step-card:hover::after { opacity:1; }
+.step-n {
+  font-family:'Clash Display',sans-serif; font-weight:700;
+  font-size:3.5rem; color:rgba(201,153,42,0.12);
+  line-height:1; margin-bottom:24px;
+}
+.step-icon { font-size:2rem; margin-bottom:18px; position:relative; z-index:1; }
+.step-title {
+  font-family:'Clash Display',sans-serif; font-weight:600;
+  font-size:1.1rem; margin-bottom:12px; position:relative; z-index:1;
+}
+.step-desc { font-size:0.87rem; color:var(--muted); line-height:1.75; position:relative; z-index:1; }
+
+/* ─── COMISSION ─── */
+.comm-wrap {
+  display:grid; grid-template-columns:1fr 1fr; gap:64px;
+  align-items:center; margin-top:64px;
+}
+.comm-visual {
+  background:var(--card); border:1px solid var(--border);
+  padding:40px; position:relative; overflow:hidden;
+}
+.comm-visual::before {
+  content:''; position:absolute; top:-40px; right:-40px;
+  width:160px; height:160px; border-radius:50%;
+  background:radial-gradient(circle, rgba(201,153,42,0.15) 0%, transparent 70%);
+}
+.comm-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 0; border-bottom:1px solid var(--border);
+}
+.comm-row:last-child { border-bottom:none; }
+.comm-label { font-size:0.85rem; color:var(--muted); }
+.comm-value {
+  font-family:'Clash Display',sans-serif; font-weight:600;
+  font-size:1.1rem; color:var(--gold);
+}
+.comm-value.highlight { font-size:1.6rem; }
+.comm-list { list-style:none; }
+.comm-list li {
+  display:flex; align-items:flex-start; gap:14px;
+  padding:14px 0; border-bottom:1px solid var(--border);
+  font-size:0.9rem; color:rgba(247,243,236,0.7); line-height:1.5;
+}
+.comm-list li::before { content:'✦'; color:var(--gold); font-size:0.65rem; margin-top:5px; flex-shrink:0; }
+
+/* ─── REGISTER VIEW ─── */
+#register {
+  min-height:100vh; padding-top:80px;
+  background:var(--ink); position:relative; overflow:hidden;
+}
+#register::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(201,153,42,0.08) 0%, transparent 60%);
+  pointer-events:none;
+}
+
+.reg-wrap {
+  max-width:780px; margin:0 auto;
+  padding:64px 48px 100px;
+  position:relative; z-index:1;
+}
+.reg-back {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:0.78rem; letter-spacing:0.1em; text-transform:uppercase;
+  color:rgba(247,243,236,0.4); cursor:pointer;
+  transition:color 0.3s; margin-bottom:48px; border:none; background:none;
+}
+.reg-back:hover { color:var(--gold); }
+
+.reg-header { margin-bottom:48px; }
+.reg-header .s-tag { margin-bottom:12px; }
+.reg-header h1 {
+  font-family:'Fraunces',serif; font-weight:600;
+  font-size:clamp(2rem,4vw,3rem); line-height:1.05;
+  letter-spacing:-0.02em;
+}
+.reg-header h1 em { font-style:italic; color:var(--gold); }
+.reg-header p {
+  font-size:0.9rem; color:var(--muted); line-height:1.7; margin-top:14px;
+  max-width:500px;
+}
+
+/* Progress */
+.progress-bar {
+  display:flex; align-items:center; gap:0; margin-bottom:48px;
+}
+.prog-step {
+  display:flex; align-items:center; flex:1; position:relative;
+}
+.prog-dot {
+  width:36px; height:36px; border-radius:50%;
+  border:1.5px solid rgba(201,153,42,0.3);
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Clash Display',sans-serif; font-weight:600; font-size:0.78rem;
+  color:rgba(247,243,236,0.3); background:var(--ink);
+  transition:all 0.4s; flex-shrink:0; position:relative; z-index:1;
+}
+.prog-step.active .prog-dot { border-color:var(--gold); color:var(--gold); background:rgba(201,153,42,0.1); }
+.prog-step.done .prog-dot { border-color:var(--gold); background:var(--gold); color:var(--ink); }
+.prog-label {
+  font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase;
+  color:rgba(247,243,236,0.25); margin-left:10px; white-space:nowrap;
+  transition:color 0.4s;
+}
+.prog-step.active .prog-label { color:var(--gold); }
+.prog-step.done .prog-label { color:rgba(247,243,236,0.5); }
+.prog-line {
+  flex:1; height:1px;
+  background:linear-gradient(to right, rgba(201,153,42,0.3), rgba(201,153,42,0.1));
+  margin:0 12px;
+}
+
+/* Form */
+.form-step { display:none; }
+.form-step.active { display:block; }
+
+.form-section { margin-bottom:36px; }
+.form-section-title {
+  font-family:'Clash Display',sans-serif; font-weight:600;
+  font-size:0.85rem; letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--gold); margin-bottom:20px; padding-bottom:10px;
+  border-bottom:1px solid var(--border);
+}
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+.form-row.full { grid-template-columns:1fr; }
+
+.field { display:flex; flex-direction:column; gap:7px; }
+.field label {
+  font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase;
+  color:rgba(247,243,236,0.4);
+}
+.field input, .field select, .field textarea {
+  background:rgba(247,243,236,0.04);
+  border:1px solid rgba(247,243,236,0.1);
+  color:var(--cream); font-family:'DM Sans',sans-serif;
+  font-size:0.9rem; padding:13px 16px;
+  outline:none; transition:all 0.3s; width:100%;
+  -webkit-appearance:none; appearance:none;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color:var(--gold); background:rgba(201,153,42,0.05);
+}
+.field input::placeholder, .field textarea::placeholder { color:rgba(247,243,236,0.2); }
+.field select { cursor:pointer; }
+.field select option { background:#1a1a1a; color:var(--cream); }
+.field textarea { resize:vertical; min-height:100px; }
+
+.field-hint { font-size:0.75rem; color:rgba(247,243,236,0.3); margin-top:2px; }
+
+/* Checkbox */
+.check-group { display:flex; flex-direction:column; gap:12px; }
+.check-item {
+  display:flex; align-items:flex-start; gap:12px;
+  cursor:pointer; padding:14px 16px;
+  border:1px solid rgba(247,243,236,0.08);
+  transition:all 0.3s; position:relative;
+}
+.check-item:hover { border-color:rgba(201,153,42,0.3); background:rgba(201,153,42,0.04); }
+.check-item input[type=checkbox] { display:none; }
+.check-box {
+  width:20px; height:20px; border:1.5px solid rgba(247,243,236,0.2);
+  flex-shrink:0; margin-top:1px; transition:all 0.3s;
+  display:flex; align-items:center; justify-content:center;
+}
+.check-item input:checked ~ .check-box {
+  background:var(--gold); border-color:var(--gold);
+}
+.check-item input:checked ~ .check-box::after { content:'✓'; font-size:0.75rem; color:var(--ink); font-weight:700; }
+.check-item-text { font-size:0.87rem; line-height:1.5; color:rgba(247,243,236,0.65); }
+.check-item-text strong { color:var(--cream); display:block; margin-bottom:2px; }
+
+/* Upload area */
+.upload-area {
+  border:1.5px dashed rgba(201,153,42,0.3);
+  padding:36px; text-align:center; cursor:pointer;
+  transition:all 0.3s; position:relative;
+}
+.upload-area:hover { border-color:var(--gold); background:rgba(201,153,42,0.04); }
+.upload-area input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.upload-icon { font-size:2rem; margin-bottom:12px; }
+.upload-text { font-size:0.85rem; color:var(--muted); }
+.upload-text strong { color:var(--gold); }
+
+/* Form nav buttons */
+.form-nav {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-top:48px; padding-top:32px; border-top:1px solid var(--border);
+}
+.btn-back-step {
+  display:inline-flex; align-items:center; gap:8px;
+  background:none; border:1px solid rgba(247,243,236,0.12);
+  color:rgba(247,243,236,0.5); cursor:pointer;
+  padding:14px 28px; font-family:'Clash Display',sans-serif;
+  font-weight:600; font-size:0.8rem; letter-spacing:0.08em; text-transform:uppercase;
+  transition:all 0.3s;
+}
+.btn-back-step:hover { border-color:rgba(247,243,236,0.3); color:var(--cream); }
+.btn-next-step {
+  display:inline-flex; align-items:center; gap:12px;
+  background:var(--gold); color:var(--ink); border:none; cursor:pointer;
+  padding:16px 40px; font-family:'Clash Display',sans-serif;
+  font-weight:700; font-size:0.85rem; letter-spacing:0.08em; text-transform:uppercase;
+  transition:all 0.3s;
+  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+.btn-next-step:hover { background:var(--gold-lt); }
+
+/* Success */
+#success-screen { display:none; text-align:center; padding:80px 48px; }
+.success-icon { font-size:4rem; margin-bottom:28px; }
+.success-title {
+  font-family:'Fraunces',serif; font-weight:600;
+  font-size:clamp(2rem,4vw,3rem); margin-bottom:16px;
+}
+.success-title em { font-style:italic; color:var(--gold); }
+.success-sub { font-size:0.95rem; color:var(--muted); line-height:1.7; max-width:480px; margin:0 auto 40px; }
+.success-steps {
+  display:grid; grid-template-columns:repeat(3,1fr); gap:20px;
+  max-width:680px; margin:0 auto 48px; text-align:left;
+}
+.success-step {
+  background:var(--card); border:1px solid var(--border); padding:24px;
+}
+.success-step-n {
+  font-family:'Clash Display',sans-serif; font-weight:700;
+  font-size:1.5rem; color:rgba(201,153,42,0.3); margin-bottom:10px;
+}
+.success-step-t { font-size:0.85rem; font-weight:500; margin-bottom:6px; }
+.success-step-d { font-size:0.8rem; color:var(--muted); line-height:1.6; }
+
+/* ─── FOOTER ─── */
+footer {
+  padding:48px; border-top:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.footer-left { font-size:0.8rem; color:rgba(247,243,236,0.25); }
+.footer-links { display:flex; gap:28px; }
+.footer-links a { font-size:0.78rem; color:rgba(247,243,236,0.35); text-decoration:none; transition:color 0.3s; }
+.footer-links a:hover { color:var(--gold); }
+
+/* Reveal animation */
+.reveal { opacity:0; transform:translateY(30px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:none; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none} }
+
+/* Responsive */
+@media(max-width:900px) {
+  nav { padding:18px 24px; }
+  .nav-right .nav-link { display:none; }
+  .hero { padding:0 24px; }
+  section { padding:72px 24px; }
+  .stats-bar { grid-template-columns:repeat(2,1fr); }
+  .steps-wrap { grid-template-columns:1fr; }
+  .comm-wrap { grid-template-columns:1fr; gap:40px; }
+  .reg-wrap { padding:48px 24px 80px; }
+  .form-row { grid-template-columns:1fr; }
+  .success-steps { grid-template-columns:1fr; }
+  footer { flex-direction:column; gap:20px; text-align:center; }
+  .progress-bar { gap:4px; }
+  .prog-label { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="logo">GROUP <b>NETO</b></div>
+  <div class="nav-right">
+    <span class="nav-link" onclick="scrollTo('#how')">Como funciona</span>
+    <span class="nav-link" onclick="scrollTo('#comissoes')">Comissões</span>
+    <button class="btn-nav" onclick="showRegister()">Tornar-me vendedor</button>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════
+     VIEW: LANDING PAGE
+══════════════════════════════ -->
+<div id="landing" class="view active">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-watermark">GN</div>
+
+    <div class="hero-eyebrow">Plataforma de Vendas Online · Angola</div>
+    <h1>Vende mais.<br><em>Ganha mais.</em><br><span class="outline">Cresce.</span></h1>
+    <p class="hero-body">A Group Neto conecta vendedores angolanos a milhares de clientes online. Registas-te, vendes os teus produtos e a comissão cai directo na tua conta bancária.</p>
+    <div class="hero-ctas">
+      <button class="btn-primary" onclick="showRegister()">
+        Quero ser vendedor
+        <span>→</span>
+      </button>
+      <button class="btn-secondary" onclick="scrollTo('#how')">
+        Como funciona
+      </button>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      Explorar
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat reveal">
+      <span class="stat-n">+1.200</span>
+      <span class="stat-l">Vendedores activos</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-n">Kz 45M+</span>
+      <span class="stat-l">Em vendas processadas</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-n">18 prov.</span>
+      <span class="stat-l">Cobertura em Angola</span>
+    </div>
+    <div class="stat reveal">
+      <span class="stat-n">72h</span>
+      <span class="stat-l">Para aprovação de conta</span>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS -->
+  <section id="how">
+    <div class="s-tag reveal">Como funciona</div>
+    <h2 class="s-title reveal">Simples de <em>começar</em>,<br>poderoso para <span>crescer</span></h2>
+    <div class="steps-wrap">
+      <div class="step-card reveal">
+        <div class="step-n">01</div>
+        <div class="step-icon">📋</div>
+        <div class="step-title">Regista-te como vendedor</div>
+        <p class="step-desc">Preenche o formulário de cadastro com os teus dados pessoais, dados bancários e informações do teu negócio. O processo leva menos de 10 minutos.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-n">02</div>
+        <div class="step-icon">✅</div>
+        <div class="step-title">Aprovação em 72 horas</div>
+        <p class="step-desc">A nossa equipa valida os teus documentos e activa a tua conta. Recebes uma notificação por WhatsApp e email com as tuas credenciais de acesso.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-n">03</div>
+        <div class="step-icon">🛍️</div>
+        <div class="step-title">Publica os teus produtos</div>
+        <p class="step-desc">Acede ao teu painel de vendedor, adiciona os teus produtos ou serviços com fotos, descrição e preço. Começas a vender de imediato.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-n">04</div>
+        <div class="step-icon">💳</div>
+        <div class="step-title">Pagamentos via Multicaixa</div>
+        <p class="step-desc">Os clientes pagam via Multicaixa Express ou referência bancária. O pagamento é processado automaticamente de forma segura.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-n">05</div>
+        <div class="step-icon">💰</div>
+        <div class="step-title">Recebe a tua comissão</div>
+        <p class="step-desc">Após a confirmação da entrega, a tua comissão é transferida directamente para a tua conta bancária angolana. Sem complicações.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-n">06</div>
+        <div class="step-icon">📈</div>
+        <div class="step-title">Acompanha em tempo real</div>
+        <p class="step-desc">O teu painel mostra vendas, comissões, histórico de pagamentos e desempenho dos teus produtos. Controlo total, sempre.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMISSÕES -->
+  <section id="comissoes" style="background:rgba(201,153,42,0.02);border-top:1px solid var(--border);">
+    <div class="s-tag reveal">Modelo de negócio</div>
+    <h2 class="s-title reveal">Comissões <span>transparentes</span><br>e <em>justas</em></h2>
+    <div class="comm-wrap">
+      <div class="comm-visual reveal">
+        <div class="comm-row">
+          <span class="comm-label">Valor de uma venda</span>
+          <span class="comm-value">Kz 10.000</span>
+        </div>
+        <div class="comm-row">
+          <span class="comm-label">Taxa da plataforma (15%)</span>
+          <span class="comm-value" style="color:var(--red)">− Kz 1.500</span>
+        </div>
+        <div class="comm-row">
+          <span class="comm-label">Taxa Multicaixa (~2%)</span>
+          <span class="comm-value" style="color:var(--red)">− Kz 200</span>
+        </div>
+        <div class="comm-row" style="border-top:1px solid var(--gold);margin-top:4px;padding-top:20px;">
+          <span class="comm-label" style="color:var(--cream);font-weight:500;">Tu recebes</span>
+          <span class="comm-value highlight">Kz 8.300</span>
+        </div>
+        <p style="font-size:0.75rem;color:var(--muted);margin-top:20px;line-height:1.6;">* Taxas de exemplo. A taxa da plataforma varia entre 10% e 20% conforme categoria de produto. Sem mensalidade nem taxa de adesão.</p>
+      </div>
+      <div class="reveal">
+        <ul class="comm-list">
+          <li>Sem mensalidade — só pagas comissão quando vendes</li>
+          <li>Pagamento das comissões a cada 7 dias úteis directamente na tua conta</li>
+          <li>Compatível com BFA, BAI, BIC, BPC, Millennium Atlântico e todos os bancos angolanos</li>
+          <li>Rastreamento em tempo real de todas as tuas transacções no painel</li>
+          <li>Suporte dedicado via WhatsApp para vendedores activos</li>
+          <li>Programa de fidelidade: quanto mais vendes, menor a taxa da plataforma</li>
+        </ul>
+        <button class="btn-primary" onclick="showRegister()" style="margin-top:40px;">
+          Começar agora — é grátis →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-left">© 2026 Group Neto · Luanda, Angola · antoniogst03@gmail.com</div>
+    <div class="footer-links">
+      <a href="#">Termos de uso</a>
+      <a href="#">Privacidade</a>
+      <a href="#">Suporte</a>
+    </div>
+  </footer>
+
+</div><!-- /landing -->
+
+
+<!-- ══════════════════════════════
+     VIEW: REGISTER
+══════════════════════════════ -->
+<div id="register" class="view">
+  <div class="reg-wrap">
+
+    <button class="reg-back" onclick="showLanding()">← Voltar ao início</button>
+
+    <div class="reg-header">
+      <div class="s-tag">Cadastro de vendedor</div>
+      <h1>Cria a tua <em>conta</em><br>de vendedor</h1>
+      <p>Preenche os dados abaixo para te juntar à Group Neto. A tua conta será analisada e activada em até 72 horas.</p>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-bar">
+      <div class="prog-step active" id="prog-1">
+        <div class="prog-dot">1</div>
+        <span class="prog-label">Dados pessoais</span>
+      </div>
+      <div class="prog-line"></div>
+      <div class="prog-step" id="prog-2">
+        <div class="prog-dot">2</div>
+        <span class="prog-label">Negócio</span>
+      </div>
+      <div class="prog-line"></div>
+      <div class="prog-step" id="prog-3">
+        <div class="prog-dot">3</div>
+        <span class="prog-label">Dados bancários</span>
+      </div>
+      <div class="prog-line"></div>
+      <div class="prog-step" id="prog-4">
+        <div class="prog-dot">4</div>
+        <span class="prog-label">Documentos</span>
+      </div>
+    </div>
+
+    <!-- STEP 1: DADOS PESSOAIS -->
+    <div class="form-step active" id="step-1">
+      <div class="form-section">
+        <div class="form-section-title">Informação pessoal</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Nome completo *</label>
+<input type="text" id="nome" placeholder="Ex: João Manuel da Silva">
+          </div>
+          <div class="field">
+            <label>Número do BI *</label>
+            <input type="text" placeholder="Ex: 000123456LA041">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Data de nascimento *</label>
+            <input type="date">
+          </div>
+          <div class="field">
+            <label>Género</label>
+            <select>
+              <option value="">Selecionar</option>
+              <option>Masculino</option>
+              <option>Feminino</option>
+              <option>Prefiro não dizer</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Número de telemóvel *</label>
+ <input type="tel" id="telefone" placeholder="+244 9XX XXX XXX">
+          </div>
+          <div class="field">
+            <label>WhatsApp (se diferente)</label>
+            <input type="tel" placeholder="+244 9XX XXX XXX">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>Email *</label>
+            <input type="email" id="email" placeholder="exemplo@email.com">
+            <span class="field-hint">Usarás este email para aceder ao painel de vendedor</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Localização</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Província *</label>
+            <select id="provincia">
+              <option value="">Selecionar província</option>
+              <option>Luanda</option><option>Benguela</option><option>Huambo</option>
+              <option>Huíla</option><option>Bié</option><option>Malanje</option>
+              <option>Cunene</option><option>Moxico</option><option>Uíge</option>
+              <option>Cuanza Norte</option><option>Cuanza Sul</option><option>Lunda Norte</option>
+              <option>Lunda Sul</option><option>Namibe</option><option>Cabinda</option>
+              <option>Zaire</option><option>Kuando Kubango</option><option>Bengo</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Município *</label>
+            <input type="text" placeholder="Ex: Talatona">
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>Endereço completo</label>
+            <input type="text" placeholder="Ex: Rua da Samba, nº 45, Bairro Rangel">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <div></div>
+        <button class="btn-next-step" onclick="nextStep(2)">
+          Próximo passo <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STEP 2: NEGÓCIO -->
+    <div class="form-step" id="step-2">
+      <div class="form-section">
+        <div class="form-section-title">Sobre o teu negócio</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Nome do negócio / loja *</label>
+            <input type="text" id="empresa" placeholder="Ex: Loja da Maria, TechStore AO">
+          </div>
+          <div class="field">
+            <label>Tipo de negócio *</label>
+            <select>
+              <option value="">Selecionar</option>
+              <option>Pessoa singular (informal)</option>
+              <option>Empresário em nome individual</option>
+              <option>Empresa por quotas (Lda)</option>
+              <option>Outro</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>NIF (se tiveres)</label>
+            <input type="text" placeholder="Número de Identificação Fiscal">
+            <span class="field-hint">Não é obrigatório para vendedores individuais</span>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>Descrição do negócio *</label>
+            <textarea placeholder="Descreve o que vendes, a quem te destinas, e o que te diferencia..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Categorias de produtos</div>
+        <div class="check-group">
+          <label class="check-item">
+            <input type="checkbox">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Moda & Vestuário</strong>Roupas, calçado, acessórios e bijuteria</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Electrónica & Tecnologia</strong>Telemóveis, computadores, electrodomésticos</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Alimentação & Bebidas</strong>Produtos alimentares, bebidas e mercearia</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Casa & Decoração</strong>Mobiliário, artigos de decoração e utilidades</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Beleza & Saúde</strong>Cosméticos, perfumes e cuidados pessoais</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Serviços</strong>Serviços digitais, consultoria ou freelance</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Outro</strong>Outra categoria não listada acima</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field">
+          <label>Volume estimado de vendas/mês</label>
+          <select>
+            <option value="">Selecionar</option>
+            <option>Menos de Kz 50.000</option>
+            <option>Kz 50.000 – 200.000</option>
+            <option>Kz 200.000 – 500.000</option>
+            <option>Mais de Kz 500.000</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Como nos encontraste?</label>
+          <select>
+            <option value="">Selecionar</option>
+            <option>Facebook / Instagram</option>
+            <option>WhatsApp</option>
+            <option>Indicação de amigo</option>
+            <option>Google</option>
+            <option>Outro</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back-step" onclick="nextStep(1)">← Anterior</button>
+        <button class="btn-next-step" onclick="nextStep(3)">Próximo passo →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: DADOS BANCÁRIOS -->
+    <div class="form-step" id="step-3">
+      <div class="form-section">
+        <div class="form-section-title">Conta bancária para receber comissões</div>
+        <div class="form-row">
+          <div class="field">
+            <label>Banco *</label>
+            <select>
+              <option value="">Selecionar banco</option>
+              <option>BFA — Banco de Fomento Angola</option>
+              <option>BAI — Banco Angolano de Investimentos</option>
+              <option>BIC — Banco Internacional de Crédito</option>
+              <option>BPC — Banco de Poupança e Crédito</option>
+              <option>Millennium Atlântico</option>
+              <option>SOL — Banco SOL</option>
+              <option>BCA — Banco Caixa Geral Angola</option>
+              <option>Keve — Banco de Comércio e Indústria</option>
+              <option>Outro banco angolano</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Tipo de conta *</label>
+            <select>
+              <option value="">Selecionar</option>
+              <option>Conta à ordem</option>
+              <option>Conta poupança</option>
+              <option>Conta empresa</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="field">
+            <label>IBAN *</label>
+            <input type="text" placeholder="AO06 0000 0000 0000 0000 0000 0" maxlength="34">
+            <span class="field-hint">O IBAN angolano tem 25 caracteres. Encontra-o no extracto bancário ou app do banco.</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label>Nome do titular da conta *</label>
+            <input type="text" placeholder="Exatamente como no banco">
+          </div>
+          <div class="field">
+            <label>Número de conta (alternativo)</label>
+            <input type="text" placeholder="Se não tiveres IBAN">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Método de recebimento preferido</div>
+        <div class="check-group">
+          <label class="check-item">
+            <input type="radio" name="payment_pref">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Transferência bancária (IBAN)</strong>Recebo directamente na conta bancária — processamento em 2-3 dias úteis</div>
+          </label>
+          <label class="check-item">
+            <input type="radio" name="payment_pref">
+            <div class="check-box"></div>
+            <div class="check-item-text"><strong>Multicaixa Express</strong>Recebo via MCX Express no meu telemóvel — processamento imediato</div>
+          </label>
+        </div>
+        <div class="field" style="margin-top:16px;">
+          <label>Número MCX Express (se aplicável)</label>
+          <input type="tel" placeholder="+244 9XX XXX XXX">
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back-step" onclick="nextStep(2)">← Anterior</button>
+        <button class="btn-next-step" onclick="nextStep(4)">Próximo passo →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: DOCUMENTOS -->
+    <div class="form-step" id="step-4">
+      <div class="form-section">
+        <div class="form-section-title">Documentos de identificação</div>
+
+        <div style="margin-bottom:20px;">
+          <div class="field" style="margin-bottom:8px;"><label>Bilhete de Identidade (frente) *</label></div>
+          <div class="upload-area">
+            <input type="file" accept="image/*,.pdf">
+            <div class="upload-icon">🪪</div>
+            <div class="upload-text"><strong>Clica para enviar</strong> ou arrasta o ficheiro<br>PNG, JPG ou PDF · máx. 5MB</div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:20px;">
+          <div class="field" style="margin-bottom:8px;"><label>Bilhete de Identidade (verso) *</label></div>
+          <div class="upload-area">
+            <input type="file" accept="image/*,.pdf">
+            <div class="upload-icon">🪪</div>
+            <div class="upload-text"><strong>Clica para enviar</strong> ou arrasta o ficheiro<br>PNG, JPG ou PDF · máx. 5MB</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="field" style="margin-bottom:8px;"><label>Comprovativo bancário (opcional mas recomendado)</label></div>
+          <div class="upload-area">
+            <input type="file" accept="image/*,.pdf">
+            <div class="upload-icon">🏦</div>
+            <div class="upload-text"><strong>Clica para enviar</strong> — extracto ou cartão bancário<br>Ajuda a validar a tua conta mais rapidamente</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <div class="form-section-title">Termos e condições</div>
+        <div class="check-group">
+          <label class="check-item">
+            <input type="checkbox" id="terms1">
+            <div class="check-box"></div>
+            <div class="check-item-text">Declaro que todas as informações fornecidas são verdadeiras e que os documentos enviados são autênticos. Estou ciente de que informações falsas resultam no cancelamento imediato da conta.</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="terms2">
+            <div class="check-box"></div>
+            <div class="check-item-text">Aceito os <strong style="color:var(--gold);cursor:pointer;">Termos de Uso</strong> e a <strong style="color:var(--gold);cursor:pointer;">Política de Privacidade</strong> da Group Neto, incluindo as regras de comissionamento e os prazos de pagamento.</div>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="terms3">
+            <div class="check-box"></div>
+            <div class="check-item-text">Autorizo a Group Neto a verificar os meus dados bancários junto da instituição financeira indicada para efeitos de processamento de pagamentos.</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-nav">
+        <button class="btn-back-step" onclick="nextStep(3)">← Anterior</button>
+        <button class="btn-next-step" onclick="submitForm()" style="background:var(--gold);gap:10px;">
+          ✓ Submeter candidatura
+        </button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="success-screen">
+      <div class="success-icon">🎉</div>
+      <h2 class="success-title">Candidatura <em>enviada</em><br>com sucesso!</h2>
+      <p class="success-sub">Recebemos os teus dados. A nossa equipa vai analisar a tua candidatura e entrar em contacto em até 72 horas via WhatsApp e email.</p>
+      <div class="success-steps">
+        <div class="success-step">
+          <div class="success-step-n">01</div>
+          <div class="success-step-t">Análise dos documentos</div>
+          <div class="success-step-d">A nossa equipa verifica os teus dados nas próximas 24-72h</div>
+        </div>
+        <div class="success-step">
+          <div class="success-step-n">02</div>
+          <div class="success-step-t">Activação da conta</div>
+          <div class="success-step-d">Recebes as credenciais de acesso ao painel por email</div>
+        </div>
+        <div class="success-step">
+          <div class="success-step-n">03</div>
+          <div class="success-step-t">Começas a vender</div>
+          <div class="success-step-d">Publica os teus produtos e começa a gerar receita!</div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="showLanding()">← Voltar ao início</button>
+    </div>
+
+  </div>
+</div><!-- /register -->
+
+<script>
+const supabaseUrl = "https://zywyghfwfjihqyytldid.supabase.co";
+const supabaseKey = "sb_publishable_9FzjPCvtsttY9UnEOSKjhg_Uc9APDUo";
+  const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+  // View switching
+  function showRegister() {
+    document.getElementById('landing').classList.remove('active');
+    document.getElementById('register').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    currentStep = 1;
+    updateProgress();
+  }
+  function showLanding() {
+    document.getElementById('register').classList.remove('active');
+    document.getElementById('landing').classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Scroll to anchor
+  function scrollTo(id) {
+    document.querySelector(id).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Steps
+  let currentStep = 1;
+  const totalSteps = 4;
+
+  function nextStep(n) {
+    document.getElementById('step-' + currentStep).classList.remove('active');
+    currentStep = n;
+    document.getElementById('step-' + currentStep).classList.add('active');
+    updateProgress();
+    document.querySelector('.reg-wrap').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function updateProgress() {
+    for (let i = 1; i <= totalSteps; i++) {
+      const el = document.getElementById('prog-' + i);
+      el.classList.remove('active', 'done');
+      if (i < currentStep) el.classList.add('done');
+      if (i === currentStep) el.classList.add('active');
+    }
+  }
+
+  async function submitForm() {
+  alert("Botão funcionando");
+  const nome = document.getElementById("nome").value;
+const telefone = document.getElementById("telefone").value;
+const email = document.getElementById("email").value;
+const empresa = document.getElementById("empresa").value;
+const provincia = document.getElementById("provincia").value;
+    const t1 = document.getElementById('terms1').checked;
+    const t2 = document.getElementById('terms2').checked;
+    const t3 = document.getElementById('terms3').checked;
+    if (!t1 || !t2 || !t3) {
+      alert('Por favor aceita todos os termos e condições para continuar.');
+      return;
+    }
+    const { error } = await supabase
+  .from("Vendedores")
+  .insert([
+    {
+      Nome: nome,
+      Telefone: telefone,
+      Email: email,
+      Empresa: empresa,
+      Província: provincia,
+      Estado: "Pendente"
+    }
+  ]);
+
+if (error) {
+  alert("Erro ao guardar os dados: " + error.message);
+  return;
+}
+    // Mark all done
+    for (let i = 1; i <= totalSteps; i++) {
+      const el = document.getElementById('prog-' + i);
+      el.classList.remove('active');
+      el.classList.add('done');
+    }
+    document.getElementById('step-4').classList.remove('active');
+    document.getElementById('success-screen').style.display = 'block';
+    document.querySelector('.progress-bar').style.display = 'none';
+    document.querySelector('.reg-wrap').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Upload area visual feedback
+  document.querySelectorAll('.upload-area').forEach(area => {
+    const input = area.querySelector('input');
+    input.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        area.querySelector('.upload-text').innerHTML =
+          `<strong style="color:var(--gold)">✓ ${file.name}</strong><br><span style="color:var(--muted);font-size:0.78rem;">${(file.size/1024).toFixed(0)} KB</span>`;
+        area.style.borderColor = 'var(--gold)';
+        area.style.background = 'rgba(201,153,42,0.06)';
+      }
+    });
+   });
+</script>
+</body>
+</html>
