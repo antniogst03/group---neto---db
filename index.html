@@ -732,7 +732,7 @@ footer {
         <div class="form-row">
           <div class="field">
             <label>Província *</label>
-            <select id="provincia">
+            <select id="província">
               <option value="">Selecionar província</option>
               <option>Luanda</option><option>Benguela</option><option>Huambo</option>
               <option>Huíla</option><option>Bié</option><option>Malanje</option>
@@ -1084,7 +1084,7 @@ const supabaseKey = "sb_publishable_9FzjPCvtsttY9UnEOSKjhg_Uc9APDUo";
 const telefone = document.getElementById("telefone").value;
 const email = document.getElementById("email").value;
 const empresa = document.getElementById("empresa").value;
-const provincia = document.getElementById("provincia").value;
+const província = document.getElementById("província").value;
     const t1 = document.getElementById('terms1').checked;
     const t2 = document.getElementById('terms2').checked;
     const t3 = document.getElementById('terms3').checked;
@@ -1100,7 +1100,7 @@ const provincia = document.getElementById("provincia").value;
       Telefone: telefone,
       Email: email,
       Empresa: empresa,
-      Província: provincia,
+      Província: província,
       Estado: "Pendente"
     }
   ]);
